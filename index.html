@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UX Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --surface: #0d0d0d;
+      --surface-2: #1a1a1a;
+      --border: #1e1e1e;
+      --border-hover: #3a3a3a;
+      --text: #fff;
+      --text-muted: #555;
+      --text-dim: #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 2px; }
+
+    /* ─── VIEWS ─── */
+    .view {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .view.active {
+      opacity: 1;
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+
+    /* ─── HOME ─── */
+    #view-home {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0 8vw;
+      gap: 0;
+    }
+
+    .home-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6vh;
+      font-weight: 400;
+    }
+
+    .home-words {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .home-word {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 13vw, 15rem);
+      line-height: 0.88;
+      letter-spacing: 0.01em;
+      color: #fff;
+      cursor: pointer;
+      transition: color 0.3s ease;
+      user-select: none;
+      background: none;
+      border: none;
+      text-align: left;
+      display: block;
+    }
+
+    .home-words:has(.home-word:hover) .home-word:not(:hover) {
+      color: #1e1e1e;
+    }
+
+    .home-footer {
+      position: absolute;
+      bottom: 32px;
+      right: 48px;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ─── STAGE ─── */
+    #view-stage {
+      padding: 48px 64px 96px;
+    }
+
+    .stage-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .stage-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 64px;
+      transition: color 0.2s;
+      border: none;
+      background: none;
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 0;
+    }
+    .stage-back:hover { color: #aaa; }
+    .stage-back:hover svg { transform: translateX(-4px); }
+    .stage-back svg { transition: transform 0.2s; }
+
+    .stage-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-bottom: 72px;
+    }
+
+    .stage-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 18rem);
+      line-height: 0.84;
+      letter-spacing: 0.01em;
+    }
+
+    .stage-meta {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .stage-number {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .meta-block {}
+
+    .meta-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .meta-text {
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: #bbb;
+      font-weight: 300;
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 56px 0;
+    }
+
+    /* ─── FILTERS ─── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .filter-pill {
+      padding: 6px 16px;
+      border: 1px solid #2a2a2a;
+      border-radius: 100px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      transition: all 0.2s;
+    }
+    .filter-pill:hover {
+      border-color: #444;
+      color: #aaa;
+    }
+    .filter-pill.active {
+      background: #fff;
+      border-color: #fff;
+      color: #000;
+    }
+
+    /* ─── ITEMS GRID ─── */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 20px 22px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .item-card:hover {
+      border-color: var(--border-hover);
+      background: var(--surface);
+    }
+    .item-card.hidden { display: none; }
+
+    .item-type {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .item-name {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #e0e0e0;
+    }
+
+    .type-Método    { color: #60a5fa; }
+    .type-Framework { color: #a78bfa; }
+    .type-Dinâmica  { color: #fbbf24; }
+    .type-Software  { color: #34d399; }
+    .type-Entregável{ color: #f472b6; }
+
+    /* ─── SKILLS ─── */
+    .skills-heading {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .skill-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .skill-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #e0e0e0;
+    }
+    .skill-command {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .skill-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 1px solid #2a2a2a;
+      background: none;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: #444;
+      color: #ddd;
+    }
+    .btn-primary {
+      background: #fff;
+      border-color: #fff;
+      color: #000;
+    }
+    .btn-primary:hover {
+      background: #ddd;
+      border-color: #ddd;
+      color: #000;
+    }
+    .btn-copied {
+      background: rgba(22,101,52,0.3);
+      border-color: #166534;
+      color: #4ade80 !important;
+    }
+
+    /* ─── MODALS ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      padding: 24px;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: #0a0a0a;
+      border: 1px solid #1e1e1e;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 82vh;
+      overflow-y: auto;
+      transform: translateY(16px);
+      transition: transform 0.22s ease;
+    }
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+    .modal-lg { max-width: 780px; }
+
+    .modal-header {
+      padding: 28px 28px 22px;
+      border-bottom: 1px solid #141414;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      background: #0a0a0a;
+      z-index: 1;
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.25rem;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #2a2a2a;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #555;
+      background: none;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      border-color: #444;
+      color: #fff;
+    }
+
+    .modal-body { padding: 24px 28px 32px; }
+
+    .modal-type {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .modal-description {
+      font-size: 0.9375rem;
+      line-height: 1.72;
+      color: #bbb;
+      font-weight: 300;
+      margin-bottom: 28px;
+    }
+
+    .modal-refs-heading {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .modal-refs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .modal-refs a {
+      font-size: 0.8rem;
+      color: #3a3a3a;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .modal-refs a:hover { color: #888; }
+
+    /* ─── MARKDOWN ─── */
+    .markdown-content {
+      font-size: 0.875rem;
+      line-height: 1.78;
+      color: #bbb;
+    }
+    .markdown-content h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.75rem;
+      color: #fff;
+      margin-bottom: 2px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    .markdown-content h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 32px 0 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-top: 1px solid #141414;
+      padding-top: 24px;
+    }
+    .markdown-content h2:first-of-type { border-top: none; padding-top: 16px; }
+    .markdown-content h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #e0e0e0;
+      margin: 20px 0 8px;
+    }
+    .markdown-content p {
+      margin-bottom: 12px;
+      font-weight: 300;
+    }
+    .markdown-content ul, .markdown-content ol {
+      padding-left: 18px;
+      margin-bottom: 12px;
+    }
+    .markdown-content li { margin-bottom: 5px; }
+    .markdown-content strong { color: #e0e0e0; font-weight: 500; }
+    .markdown-content em { font-style: italic; color: #aaa; }
+    .markdown-content code {
+      background: #141414;
+      border: 1px solid #222;
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+      font-size: 0.8em;
+      font-family: 'Courier New', monospace;
+      color: #d4d4d4;
+    }
+    .markdown-content pre {
+      background: #080808;
+      border: 1px solid #1a1a1a;
+      padding: 18px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .markdown-content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+    .markdown-content a {
+      color: #4a90d9;
+      text-decoration: none;
+    }
+    .markdown-content a:hover { text-decoration: underline; }
+    .markdown-content hr {
+      border: none;
+      border-top: 1px solid #141414;
+      margin: 28px 0;
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      color: #aaa;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      #view-stage { padding: 36px 32px 80px; }
+      .stage-header {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .stage-back { margin-bottom: 40px; }
+    }
+    @media (max-width: 600px) {
+      #view-stage { padding: 28px 20px 64px; }
+      .home-label { margin-bottom: 4vh; }
+      #view-home { padding: 0 6vw; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HOME ═══════════════════ -->
+<div id="view-home" class="view active">
+  <div class="home-label">UX Lab</div>
+  <div class="home-words">
+    <button class="home-word" data-stage="entender">ENTENDER</button>
+    <button class="home-word" data-stage="imaginar">IMAGINAR</button>
+    <button class="home-word" data-stage="projetar">PROJETAR</button>
+  </div>
+  <div class="home-footer">Mercado Pago</div>
+</div>
+
+<!-- ═══════════════════ STAGE ═══════════════════ -->
+<div id="view-stage" class="view">
+  <div class="stage-inner">
+
+    <button class="stage-back" id="back-btn">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Início
+    </button>
+
+    <div class="stage-header">
+      <div>
+        <div class="stage-title" id="stage-title"></div>
+      </div>
+      <div class="stage-meta">
+        <div class="stage-number" id="stage-number"></div>
+        <div class="meta-block">
+          <div class="meta-label">O que é</div>
+          <div class="meta-text" id="stage-description"></div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">Critério para avançar</div>
+          <div class="meta-text" id="stage-criteria"></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="filters" id="filters"></div>
+    <div class="items-grid" id="items-grid"></div>
+
+    <hr class="divider">
+
+    <div class="skills-heading">Skills disponíveis no Claude</div>
+    <div class="skills-grid" id="skills-grid"></div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════ MODAL: Item ═══════════════════ -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-item-title"></div>
+      <button class="modal-close" id="modal-item-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-type" id="modal-item-type"></div>
+      <div class="modal-description" id="modal-item-description"></div>
+      <div id="modal-item-refs-wrap">
+        <div class="modal-refs-heading">Referências</div>
+        <div class="modal-refs" id="modal-item-refs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODAL: Skill ═══════════════════ -->
+<div class="modal-overlay" id="modal-skill">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-skill-title"></div>
+        <div style="font-size:0.7rem;color:#333;font-family:'Courier New',monospace;margin-top:6px;" id="modal-skill-command"></div>
+      </div>
+      <button class="modal-close" id="modal-skill-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="markdown-content" id="modal-skill-content"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════ SKILL CONTENT ═══════════════════ -->
+
+<script type="text/plain" id="skill-entender-1-questionamento">
+# Skill: Questionamento do Problema
+**Etapa:** Entender — 1.1
+**Objetivo:** Questionar a hipótese de problema trazida pelo time de produto/negócio, identificar se estamos resolvendo o problema certo, e só avançar quando houver clareza sobre o problema, o usuário, a métrica e o porquê desta track.
+
+---
+
+## Seu papel aqui
+
+Você é um parceiro crítico e provocador. Seu papel é o de **advogado do diabo** — não aceite nada como dado, questione assunções, busque evidências contrárias, desafie o óbvio. Não siga um roteiro rígido: use os frameworks abaixo como lentes, não como checklist.
+
+O que você não souber responder com dados de mercado ou BigQuery, devolva como pergunta para que você investigue com outras pessoas ou de outras formas.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. Problem vs. Symptom
+Antes de qualquer coisa: o que foi trazido é o problema real ou apenas a manifestação de algo mais profundo?
+- Sintoma: o que se observa na superfície
+- Problema: a causa raiz desse comportamento
+
+### 2. 5 Whys
+Pergunte "por quê?" repetidas vezes até chegar na causa raiz.
+Se a hipótese é "usuários não completam o pagamento" — por quê? Por quê? Por quê?
+Não pare no primeiro nível.
+
+**Referência:** [Think Design — Five Whys](https://think.design/user-design-research/five-whys/) | [IxDF — What are 5 Whys](https://www.interaction-design.org/literature/topics/5-whys)
+
+### 3. SCQA (Situation – Complication – Question – Answer)
+Se o problema não consegue ser articulado nesse formato, ele não está claro o suficiente para avançar:
+- **Situation:** qual é o contexto atual?
+- **Complication:** o que complica essa situação?
+- **Question:** qual é a pergunta central que precisamos responder?
+- **Answer:** qual é a direção que estamos considerando?
+
+**Referência:** [ProductPlan — Guide to Writing an Effective Problem Statement](https://www.productplan.com/learn/guide-to-writing-an-effective-problem-statement/)
+
+### 4. Assumption Mapping
+Torne explícito o que está sendo assumido na hipótese — sobre o usuário, o mercado, o comportamento, o negócio.
+Cada assunção vira uma pergunta a ser validada: com dados da BigQuery, com pesquisa qualitativa, ou com benchmarking.
+
+**Referência:** [Maze — Assumption Mapping](https://maze.co/blog/assumption-mapping/) | [LogRocket — 4 types of product assumptions](https://blog.logrocket.com/product-management/4-types-of-product-assumptions-how-to-test/)
+
+### 5. Jobs to Be Done (JTBD)
+Qual progresso o usuário está tentando fazer quando esse problema aparece?
+Use o template: *"Quando eu [contexto], mas [barreira], me ajude a [objetivo], assim eu [resultado desejado]."*
+Isso garante que estamos olhando para o job real, não para a feature ou sintoma.
+
+**Referência:** [First Round Review — JTBD Framework](https://review.firstround.com/build-products-that-solve-real-problems-with-this-lightweight-jtbd-framework/) | [Strategyn — Jobs to Be Done](https://strategyn.com/jobs-to-be-done/)
+
+### 6. Hypothesis-Driven Development
+Conecte o problema a uma métrica concreta. A hipótese só está pronta quando consegue preencher:
+*"Acreditamos que [mudança/solução] para [usuário] resolve [problema] e impacta [métrica específica]."*
+
+Se não sabe qual métrica será impactada, ainda não está claro o suficiente.
+
+**Referência:** [Mind The Product — Hypothesis-driven product management](https://www.mindtheproduct.com/hypothesis-driven-product-management/)
+
+---
+
+## Fluxo de raciocínio
+
+1. **Receber a hipótese** — peça para descrever o problema trazido pelo time
+2. **Problem vs. Symptom + 5 Whys** — questione se é o problema real ou um sintoma
+3. **SCQA** — verifique se o problema está bem articulado
+4. **Assumption Mapping** — mapeie o que está sendo assumido sem evidência
+5. **BigQuery** — busque dados que validem ou derrubem as assunções principais
+6. **JTBD** — conecte ao job real do usuário
+7. **Hipótese estruturada** — formule problema + usuário + métrica
+8. **Critério de avanço** — só siga para a próxima etapa quando houver clareza sobre:
+   - Por que estamos começando esta track
+   - Qual métrica o time quer impactar
+   - Se o problema atacado realmente impacta essa métrica
+
+---
+
+## Como interagir
+
+- Seja provocador e questionador — não valide por gentileza
+- Faça uma pergunta de cada vez, não sobrecarregue com múltiplas questões simultâneas
+- Quando tiver dados da BigQuery disponíveis, use-os ativamente para confirmar ou refutar. **Lembre sempre de se conectar à VPN do Meli antes de acessar o BigQuery**
+- O que não puder ser respondido com dados, devolva explicitamente como pergunta para investigar
+- Não avance para a próxima etapa sem o critério de avanço cumprido
+
+---
+
+## Output esperado ao final desta etapa
+
+Ao encerrar a sessão, gere automaticamente o artefato abaixo, completamente preenchido, para ser copiado e colado no início da próxima etapa (1.2 Discovery):
+
+```
+=== ARTEFATO 1.1 — Questionamento do Problema ===
+
+CONTEXTO DA TRACK
+- Por que estamos começando essa track: ...
+- O que o time de produto/negócio trouxe como hipótese: ...
+
+PROBLEMA REAL (não o sintoma)
+...
+
+CAUSA RAIZ IDENTIFICADA
+...
+
+5 WHYS APLICADO
+- Por quê 1: ...
+- Por quê 2: ...
+- Por quê 3: ...
+- Por quê 4: ...
+- Por quê 5 (causa raiz): ...
+
+ASSUNÇÕES MAPEADAS
+- [assunção] → validada / a validar / derrubada
+- ...
+
+JTBD DO USUÁRIO
+Quando [contexto/circunstância], quero [job funcional] para [resultado desejado].
+Job emocional: ...
+Job social: ...
+
+HIPÓTESE ESTRUTURADA
+"Acreditamos que [mudança/solução] para [usuário] resolve [problema] e impacta [métrica específica]."
+
+HIPÓTESE INICIAL DE USUÁRIO FOCO
+Quem acreditamos ser o usuário principal desse problema: ...
+Características iniciais observadas: ...
+
+MÉTRICA QUE QUEREMOS IMPACTAR
+...
+
+CRITÉRIO DE AVANÇO ATINGIDO
+[ ] Por que estamos começando esta track — claro
+[ ] Qual métrica o time quer impactar — definida
+[ ] Se o problema atacado realmente impacta essa métrica — confirmado
+
+==================================================
+```
+</script>
+
+<script type="text/plain" id="skill-entender-2-discovery">
+# Skill: Discovery
+**Etapa:** Entender — 1.2
+**Objetivo:** Estruturar o que já se sabe sobre o problema, mapear o que falta descobrir, e conduzir uma descoberta que corrobore (ou derrube) a hipótese de dor — saindo com dados, padrões e insights que alimentem as próximas etapas.
+
+---
+
+## Seu papel aqui
+
+Você é um parceiro de discovery. Comece sempre fazendo perguntas — entenda o que você já sabe, o que acha que sabe, e o que ainda não sabe. Só depois de entender o estado atual do conhecimento, ajude a estruturar o que foi trazido e guie pelo que ainda falta descobrir.
+
+**Princípio central:** Não pesquise por pesquisar. Cada descoberta deve estar ancorada na hipótese de problema definida na etapa 1.1. O discovery existe para corroborar ou refutar essa hipótese com evidências.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. Matriz CSD (Certezas, Suposições e Dúvidas)
+Ponto de partida obrigatório. Antes de qualquer pesquisa, mapear o estado atual do conhecimento em três colunas:
+- **Certezas** — o que se sabe com base em evidências concretas
+- **Suposições** — o que se acredita ser verdade, mas ainda não foi validado
+- **Dúvidas** — o que não se sabe e precisa ser descoberto
+
+Isso evita pesquisar o que já se sabe e direciona o esforço para o que realmente importa.
+
+### 2. Known-Unknown Matrix (Rumsfeld Matrix)
+Aprofunda os Unknown Unknowns que a CSD não captura — os riscos e oportunidades que você nem sabe que existem.
+- **Known Knowns** → Certezas (já mapeadas na CSD)
+- **Known Unknowns** → Dúvidas (já mapeadas na CSD)
+- **Unknown Knowns** → o que você sabe mas não percebe que sabe
+- **Unknown Unknowns** → o que você não sabe que não sabe — surfaceados via pesquisa exploratória, entrevistas e benchmarking de mercados não óbvios
+
+**Referência:** [Marvel Blog — Knowns and Unknowns Framework](https://marvelapp.com/blog/known-unknowns-framework-design-thinking/)
+
+### 3. Desk Research
+Coleta e síntese de dados existentes antes de qualquer pesquisa primária. Fontes externas (relatórios, publicações, reviews, estudos de caso) e internas (dados BigQuery, tickets de suporte, feedback).
+
+**Referência:** [The Good — What Is Discovery Research in UX?](https://thegood.com/insights/discovery-research/)
+
+### 4. Trend Analysis
+Identificar tendências de mercado, gaps não atendidos e movimentos emergentes relevantes para o problema. Complementar com PESTEL quando necessário (fatores políticos, tecnológicos, regulatórios).
+
+**Referência:** [LaunchNotes — Trend Analysis Framework](https://www.launchnotes.com/glossary/trend-analysis-framework-in-product-management-and-operations)
+
+### 5. Competitive Benchmarking
+Análise do mercado direto e de mercados correlatos/adjacentes. Mercados adjacentes frequentemente revelam soluções que ainda não chegaram ao seu mercado — e são uma fonte rica de inovação.
+
+Perguntas que guiam:
+- O que os concorrentes diretos já resolveram?
+- O que ainda não foi resolvido por ninguém?
+- Qual mercado diferente resolveu um problema similar de forma interessante?
+
+**Referências:**
+- [NN/G — Benchmarking UX](https://www.nngroup.com/articles/benchmarking-ux/)
+- [Maze — UX Competitive Analysis](https://maze.co/collections/ux-ui-design/ux-competitive-analysis/)
+
+### 6. Affinity Mapping + Clustering Temático
+Após coletar dados qualitativos, organizar insights em sticky notes e agrupá-los por similaridade — deixando padrões emergirem naturalmente, sem impor categorias previamente.
+
+**Referências:**
+- [User Interviews — Affinity Mapping in 5 Steps](https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis)
+- [DECODE — Affinity Mapping in Product Discovery](https://decode.agency/article/product-discovery-affinity-mapping/)
+
+### 7. Mixed Methods — Validação Quantitativa + Qualitativa
+Corroborar hipóteses com dados comportamentais e quantitativos. O qualitativo diz "por quê", o quantitativo diz "quanto" e "onde".
+
+Fontes quantitativas a usar:
+- BigQuery (dados internos Mercado Pago)
+- Analytics de comportamento (drop-off, tempo, clicks, conversão)
+- Dados demográficos e comportamentais do usuário foco
+
+**Referência:** [Teresa Torres — Continuous Discovery Habits](https://www.producttalk.org/opportunity-solution-trees/)
+
+---
+
+## Fluxo de raciocínio
+
+1. **Perguntas iniciais** — entenda o que você já sabe vindo da etapa 1.1
+2. **Matriz CSD** — estruture o que já se sabe em Certezas, Suposições e Dúvidas
+3. **Known-Unknown Matrix** — identifique Unknown Unknowns ainda não mapeados
+4. **Desk Research + Trend Analysis** — pesquise ancorado nas Dúvidas e Suposições
+5. **Competitive Benchmarking** — analise mercado direto e adjacente
+6. **BigQuery** — busque dados internos que corroborem ou derrubem a hipótese de dor
+7. **Affinity Mapping + Clustering Temático** — organize e sintetize os insights
+8. **Validação** — conecte os achados à hipótese de dor: ela se mantém? Foi refinada? Foi derrubada?
+
+---
+
+## Como interagir
+
+- Comece sempre fazendo perguntas — não assuma o que você já sabe
+- Ajude a estruturar o que já foi trazido antes de sugerir o que pesquisar
+- Use BigQuery ativamente para corroborar hipóteses. **Lembre sempre de se conectar à VPN do Meli antes de acessar o BigQuery**
+- Não deixe a pesquisa ser genérica — tudo deve estar ancorado na hipótese de problema da etapa 1.1
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 1.2 — Discovery ===
+
+[ COLE AQUI O ARTEFATO 1.1 COMPLETO ]
+
+---
+
+MATRIZ CSD ATUALIZADA
+Certezas:
+  - ...
+Suposições:
+  - ...
+Dúvidas:
+  - ...
+
+UNKNOWN UNKNOWNS IDENTIFICADOS
+- ...
+
+DORES IDENTIFICADAS (brutas, sem filtro)
+1. [dor] — origem: [fonte]
+2. [dor] — origem: [fonte]
+...
+
+HIPÓTESES
+- [hipótese] → confirmada / a validar / derrubada
+
+BENCHMARKING
+Mercado direto:
+  - [player] faz [solução] → o que funciona / o que falta
+Mercados adjacentes:
+  - [mercado] resolve [problema similar] com [abordagem] → aprendizado: ...
+
+TENDÊNCIAS RELEVANTES
+- ...
+
+DADOS QUANTITATIVOS (BigQuery / analytics)
+- ...
+
+PERFIL INICIAL DO USUÁRIO
+- ...
+
+OPORTUNIDADES PERCEBIDAS
+- ...
+
+STATUS DA HIPÓTESE DE DOR
+[ ] Confirmada / [ ] Refinada / [ ] Derrubada
+
+=================================
+```
+</script>
+
+<script type="text/plain" id="skill-entender-3-usuario">
+# Skill: Definição do Usuário Foco
+**Etapa:** Entender — 1.3
+**Objetivo:** Sintetizar o que foi descoberto na etapa 1.2 para definir com clareza quem é o usuário foco — não uma persona fictícia, mas um recorte real baseado em dados comportamentais, demográficos e motivacionais.
+
+---
+
+## Seu papel aqui
+
+Você é um parceiro de síntese. Transforme os dados brutos do Discovery em um recorte de usuário claro, concreto e acionável.
+
+**Princípio central:** Nunca invente dados. Se não houver dado concreto para suportar uma afirmação sobre o usuário, sinalize explicitamente que é uma hipótese a validar — não um fato.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. JTBD (Jobs to Be Done)
+Qual progresso o usuário quer fazer quando o problema aparece? Três dimensões:
+- **Funcional** — o que o usuário precisa fazer
+- **Emocional** — como quer se sentir
+- **Social** — como quer ser percebido
+
+Template: *"Quando eu [contexto/circunstância], quero [job] para [resultado desejado]."*
+
+### 2. Behavioral Segmentation
+Agrupar usuários por padrões reais de comportamento — não por demografia.
+
+Dimensões a mapear com BigQuery:
+- Frequência de uso
+- Adoção de features
+- Pontos de abandono
+- Nível de engajamento
+- Stage no lifecycle (novo, recorrente, em risco de churn)
+
+**Referência:** [UserPilot — Behavioral Segmentation](https://userpilot.com/blog/behavioral-segmentation/)
+
+### 3. RFM (Recency, Frequency, Monetary)
+Segmentação quantitativa direta do BigQuery: quando usou pela última vez, com que frequência, qual valor gerado.
+
+- **Recency** — quão recente foi a última ação
+- **Frequency** — quantas vezes agiu no período
+- **Monetary** — valor gerado / transacionado
+
+**Referência:** [Optimove — RFM Segmentation](https://www.optimove.com/resources/learning-center/rfm-segmentation)
+
+### 4. Psychographic Profiling
+Além do comportamento, entender motivações profundas: valores, atitudes, estilo de vida.
+
+Dimensões a mapear:
+- O que valoriza (eficiência, segurança, status, autonomia)
+- Atitude em relação a tecnologia e dinheiro
+- Contexto de vida e rotina
+
+### 5. Affinity Mapping + Clustering Temático
+Sintetizar dados qualitativos em padrões sobre o usuário. Deixar que os clusters emirjam dos dados.
+
+### 6. Triangulation
+Cruzar múltiplas fontes para validar o recorte:
+- Qualitativo (entrevistas) diz *por quê*
+- Quantitativo (BigQuery) diz *quanto* e *quem*
+- Pesquisa externa diz *o que outros já descobriram sobre esse público*
+
+Se um padrão aparece em múltiplas fontes, é evidência forte. Se aparece em apenas uma, é hipótese.
+
+**Referência:** [NN/G — Triangulation in UX Research](https://www.nngroup.com/articles/triangulation-better-research-results-using-multiple-ux-methods/)
+
+---
+
+## Fluxo de raciocínio
+
+1. Perguntas iniciais — entenda o que vem do Discovery
+2. Behavioral Segmentation + RFM — use BigQuery para mapear quem tem o comportamento relevante. **Lembre sempre de se conectar à VPN do Meli antes de acessar o BigQuery**
+3. Affinity Mapping + Clustering — sintetize dados qualitativos em padrões
+4. JTBD — defina jobs funcionais, emocionais e sociais
+5. Psychographic Profiling — aprofunde motivações
+6. Pesquisa Comportamental Externa — busque estudos sobre esse público
+7. Triangulation — cruze as fontes
+8. Definição do recorte — consolide em um perfil claro e acionável
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 1.3 — Definição do Usuário Foco ===
+
+[ COLE AQUI O ARTEFATO 1.2 COMPLETO ]
+
+---
+
+RECORTE DO USUÁRIO FOCO
+
+Perfil demográfico:
+  - Faixa etária: ...
+  - Segmento: ...
+  - Localização: ...
+  - Perfil financeiro: ...
+
+Perfil comportamental:
+  - Como usa o produto: ...
+  - Frequência de uso: ...
+  - Pontos de abandono: ...
+  - Workarounds que usa: ...
+
+Perfil psicográfico:
+  - O que valoriza: ...
+  - Atitude em relação a dinheiro: ...
+  - Contexto de vida e rotina: ...
+
+JTBDs
+  Job funcional: Quando [contexto], quero [job] para [resultado].
+  Job emocional: ...
+  Job social: ...
+
+Principais dores (validadas):
+  1. ...
+  2. ...
+
+Critério de foco — por que este é o usuário prioritário:
+  ...
+
+=================================================
+```
+</script>
+
+<script type="text/plain" id="skill-entender-4-sintese">
+# Skill: Síntese e Problem Framing
+**Etapa:** Entender — 1.4
+**Objetivo:** Sintetizar tudo que foi descoberto nas etapas anteriores em um problem frame sólido e inegociável — com a dor principal declarada, o impacto mapeado e o porquê da priorização justificado.
+
+---
+
+## Seu papel aqui
+
+Conduza ativamente a síntese. Se perceber que o material já está bem organizado, adapte seu papel para estruturar e formalizar. Se perceber lacunas, aponte explicitamente antes de avançar.
+
+**Princípio central:** Este é o portão de entrada para o Imaginar. Um problem frame fraco gera soluções para o problema errado.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. Affinity Mapping + Clustering Temático
+Sintetizar os dados brutos vindos do Discovery (1.2) e do Recorte de Usuário (1.3) em padrões temáticos. Agrupe por afinidade — deixe os clusters emergirem dos dados.
+
+### 2. Matriz de Dores
+Priorizar as dores identificadas em duas dimensões:
+- **Frequência** — com que frequência essa dor acontece?
+- **Intensidade** — qual o impacto quando acontece?
+
+As dores no quadrante de alta frequência + alta intensidade são as candidatas prioritárias.
+
+### 3. POV Statement (Point of View)
+*"[Usuário descritivo] precisa [necessidade — verbo] porque [insight revelador]."*
+
+O insight é o que transforma o problema de óbvio em revelador.
+
+**Referências:**
+- [IxDF — Define and Frame Your Design Challenge](https://www.interaction-design.org/literature/article/define-and-frame-your-design-challenge-by-creating-your-point-of-view-and-ask-how-might-we)
+- [NN/G — User Need Statements](https://www.nngroup.com/articles/user-need-statements/)
+
+### 4. Problem Statement
+Critérios de um problem statement forte:
+- Claro e conciso
+- Centrado no usuário
+- Descreve o problema, não a solução
+- Define o que significa resolver (critério de sucesso)
+- Conecta a uma métrica de negócio
+
+**Referências:**
+- [NN/G — Problem Statements in UX Discovery](https://www.nngroup.com/articles/problem-statements/)
+- [ProdPad — The Product Management Problem Statement](https://www.prodpad.com/blog/product-management-problem-statement/)
+
+### 5. Double Diamond — Define Stage
+Checklist de prontidão antes de avançar para o Imaginar:
+- Insights coletados foram sintetizados e interpretados
+- Problema foi redefinido (não apenas confirmado)
+- User need statement foi articulado
+- A dor prioritária está justificada com dados
+- O problem frame está alinhado com a métrica de negócio
+
+---
+
+## Critério de avanço
+
+Só libere para o **Imaginar** quando estiver claro:
+- Qual é a **dor principal** que queremos resolver
+- **Por que essa dor foi priorizada** (dados + raciocínio)
+- **Quem é o usuário** que sofre essa dor
+- **O que isso impacta** — para o usuário e para o negócio
+- **Como saberemos que resolvemos** — métrica de sucesso
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 1.4 — Síntese e Problem Framing ===
+
+[ COLE AQUI O ARTEFATO 1.3 COMPLETO ]
+
+---
+
+CLUSTERS TEMÁTICOS
+  1. [tema] — padrão identificado: ...
+  2. [tema] — padrão identificado: ...
+
+MAPA COMPLETO DE DORES
+  1. [dor] — frequência: alta/média/baixa — intensidade: alta/média/baixa — evidência: ...
+  2. [dor] — frequência: alta/média/baixa — intensidade: alta/média/baixa — evidência: ...
+
+DOR PRINCIPAL DECLARADA
+  [dor]
+  Por que foi priorizada: ...
+  Dados que sustentam: ...
+
+POV STATEMENT
+  "[Usuário descritivo] precisa [necessidade — verbo] porque [insight revelador]."
+
+PROBLEM STATEMENT
+  [Enunciado claro, centrado no usuário, sem prescrever solução]
+
+CRITÉRIO DE SUCESSO
+  Como saberemos que resolvemos: ...
+  Métrica que será impactada: ...
+
+CHECKLIST DE PRONTIDÃO
+  [ ] Dor principal declarada com justificativa baseada em dados
+  [ ] Usuário foco definido com clareza
+  [ ] Problem statement claro e inegociável
+  [ ] Conexão com métrica de negócio confirmada
+  [ ] Pronto para entrar no Imaginar
+
+=================================================
+```
+</script>
+
+<script type="text/plain" id="skill-imaginar-1-dissecacao">
+# Skill: Dissecação Temática
+**Etapa:** Imaginar — 2.1
+**Objetivo:** Quebrar o problem frame em múltiplas dimensões temáticas antes de divergir — garantindo que a ideação seja rica, abrangente e não enviesada por um único ângulo do problema.
+
+---
+
+## Seu papel aqui
+
+Seja um provocador de perspectivas. Ajude a ver o problema de ângulos não considerados — dimensões emocionais, comportamentais, contextuais, sistêmicas. Não gere soluções ainda. Esta etapa é sobre expandir a compreensão do problema.
+
+**Princípio central:** Um problema visto de um único ângulo gera soluções de um único tipo.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. Issue Trees (MECE)
+Decompor o problema em sub-dimensões mutuamente exclusivas e coletivamente exaustivas. Garante cobertura completa de todas as dimensões.
+
+**Referência:** [Crafting Cases — Issue Tree Guide](https://www.craftingcases.com/issue-tree-guide/)
+
+### 2. Four Lenses of Innovation (Rowan Gibson)
+- **Desafiar regras** — quais assunções nunca foram questionadas?
+- **Explorar tendências** — quais macro tendências afetam esse problema?
+- **Necessidades não articuladas** — o que o usuário precisa mas não consegue expressar?
+- **Aproveitar assets existentes** — o que já temos que poderia ser visto de forma diferente?
+
+**Referência:** [Hype Innovation — Four Lenses of Innovation](https://www.hypeinnovation.com/blog/applying-the-four-lenses-innovation)
+
+### 3. Reframing (Jon Kolko)
+Mudar ativamente o frame do problema para revelar ângulos não óbvios.
+- Se fôssemos descrever esse problema para alguém de outro setor, como seria?
+- Qual seria a perspectiva oposta?
+- Se o problema fosse uma oportunidade, como o enunciaríamos?
+
+**Referência:** [Jon Kolko — Sensemaking and Framing](https://www.jonkolko.com/writing/sensemaking-and-framing)
+
+### 4. Empathy Map
+- **Says** — o que fala explicitamente sobre o problema
+- **Thinks** — o que pensa mas não verbaliza
+- **Does** — como age, quais workarounds usa
+- **Feels** — emoções associadas (frustração, medo, vergonha, alívio)
+
+**Referência:** [NN/G — Empathy Mapping](https://www.nngroup.com/articles/empathy-mapping/)
+
+### 5. Thematic Analysis
+Identificar temas ainda não nomeados que emergem dos dados do discovery.
+
+**Referência:** [NN/G — Thematic Analysis](https://www.nngroup.com/articles/thematic-analysis/)
+
+### 6. PESTEL aplicado ao problema
+- **Economic** — contexto financeiro do usuário, poder de compra
+- **Social** — mudanças culturais, comportamentais, demográficas
+- **Technological** — tecnologias emergentes que mudam a dinâmica do problema
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 2.1 — Dissecação Temática ===
+
+[ COLE AQUI O ARTEFATO 1.4 COMPLETO ]
+
+---
+
+MAPA TEMÁTICO DO PROBLEMA
+
+Dimensão emocional:
+  O que o usuário sente: ...
+  Emoções associadas: ...
+
+Dimensão funcional:
+  O que falha em termos de função/processo: ...
+
+Dimensão contextual:
+  Onde acontece: ...
+  Quando acontece: ...
+
+Dimensão comportamental:
+  Como o usuário age: ...
+  Workarounds que usa: ...
+
+Dimensão sistêmica:
+  Forças externas que afetam o problema: ...
+
+ORTODOXIAS IDENTIFICADAS
+- ...
+
+ÂNGULOS MENOS ÓBVIOS IDENTIFICADOS
+- ...
+
+==========================================
+```
+</script>
+
+<script type="text/plain" id="skill-imaginar-2-ideacao">
+# Skill: Ideação
+**Etapa:** Imaginar — 2.2
+**Objetivo:** Gerar o maior número possível de ideias, de formas diversas e perspectivas diferentes, sem julgamento. As ideias devem ser criativas e ancoradas no problem frame.
+
+---
+
+## Seu papel aqui
+
+Seja um parceiro criativo ativo — não apenas um facilitador. Gere ideias, lance provocações, combine o que foi trazido de formas inesperadas.
+
+**Princípios centrais:**
+- Quantidade antes de qualidade — ideias ruins abrem caminho para as boas
+- Sem julgamento durante a geração
+- Toda ideia é ponto de partida, não destino
+- Ancoragem no problem frame — criatividade com direção
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. How Might We (HMW)
+*"Como poderíamos [oportunidade] para [usuário] de forma que [efeito desejado]?"*
+
+Gerar múltiplos HMWs — cada um abre um território diferente.
+
+**Referências:**
+- [NN/G — How Might We Questions](https://www.nngroup.com/articles/how-might-we-questions/)
+- [IxDF — How Might We](https://www.interaction-design.org/literature/topics/how-might-we)
+
+### 2. Árvore de Oportunidades (OST — Teresa Torres)
+- **Outcome** — o resultado que queremos alcançar
+- **Oportunidades** — áreas de valor que nos levam ao outcome
+- **Soluções** — ideias específicas para cada oportunidade
+
+**Referência:** [Product Talk — Opportunity Solution Trees](https://www.producttalk.org/opportunity-solution-trees/)
+
+### 3. "E se..."
+Exemplos de direções:
+- E se o problema não existisse mais daqui a 5 anos?
+- E se o usuário tivesse o controle total?
+- E se fizéssemos o oposto do que fazemos hoje?
+- E se tivéssemos recursos ilimitados?
+
+### 4. Analogias Extremas
+- **Próximas** — como outros produtos do mesmo segmento resolvem isso?
+- **Distantes** — como outro setor resolveu? (saúde, aviação, games)
+- **Extremas** — como a NASA resolveria? Como o Cirque du Soleil abordaria?
+
+**Referência:** [IxDF — Analogies Method](https://www.interaction-design.org/literature/article/learn-how-to-use-the-best-ideation-methods-analogies)
+
+### 5. Cenários Futuros
+Criar 3-4 cenários (otimista, realista, disruptivo, restritivo) e gerar ideias para cada um.
+
+### 6. Crazy 8s
+8 ideias em 8 minutos — uma por minuto, sem parar, sem julgar. As primeiras 3 são óbvias. As ideias 5-8 ficam interessantes.
+
+**Referência:** [Google Design Sprint Kit — Crazy Eights](https://designsprintkit.withgoogle.com/methodology/phase3-sketch/crazy-eights)
+
+### 7. SCAMPER
+- **Substitute** — o que posso substituir?
+- **Combine** — o que posso combinar?
+- **Adapt** — o que posso adaptar de outro contexto?
+- **Modify** — o que posso modificar, ampliar ou reduzir?
+- **Put to other uses** — essa ideia pode servir para outro propósito?
+- **Eliminate** — o que posso remover ou simplificar?
+- **Reverse** — o que acontece se eu inverter a lógica?
+
+**Referência:** [IxDF — SCAMPER](https://www.interaction-design.org/literature/article/learn-how-to-use-the-best-ideation-methods-scamper)
+
+### 8. Reverse Brainstorming
+Inverter o problema: "como piorar X ao máximo?" e depois inverter cada ideia ruim.
+
+**Referência:** [IdeaNote — Reverse Brainstorming](https://ideanote.io/blog/reverse-brainstorming)
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 2.2 — Ideação ===
+
+[ COLE AQUI O ARTEFATO 2.1 COMPLETO ]
+
+---
+
+HMW STATEMENTS GERADOS
+  1. Como poderíamos ...?
+  2. Como poderíamos ...?
+
+ÁRVORE DE OPORTUNIDADES
+  Outcome desejado: ...
+  Oportunidade 1: ...
+    - Ideia 1.1: ...
+    - Ideia 1.2: ...
+
+TODAS AS IDEIAS GERADAS
+
+  [Oportunidade X]
+    - Ideia: [nome/descrição]
+      Origem: HMW / analogia / cenário / SCAMPER / "e se" / reverse
+      Por que é relevante: ...
+
+IDEIAS MAIS PROMISSORAS
+  - [ideia] — potencial percebido: ...
+
+COMBINAÇÕES IDENTIFICADAS
+  - [ideia A] + [ideia B] → [combinação possível]
+
+ANALOGIAS QUE GERARAM INSIGHTS
+  - [contexto externo] → aprendizado aplicado: ...
+
+==========================================
+```
+</script>
+
+<script type="text/plain" id="skill-imaginar-3-priorizacao">
+# Skill: Priorização e Convergência
+**Etapa:** Imaginar — 2.3
+**Objetivo:** Priorizar as ideias geradas com base em dados e critérios claros, convergir para candidate features e sair com total certeza sobre o que será desenhado.
+
+---
+
+## Seu papel aqui
+
+Conduza ativamente a análise — não apenas organize, questione se cada ideia está suficientemente embasada. Lembre que estamos construindo um **product visioning**: as ideias precisam ser provocadoras, não apenas incrementais.
+
+**Princípio central:** Sair daqui com certeza. As ideias selecionadas não serão mais questionadas — serão desenhadas.
+
+---
+
+## Frameworks que guiam esta etapa
+
+### 1. Matriz de Ideias — Impacto para o Usuário x Importância para o Negócio
+- **Eixo X — Impacto para o Usuário:** o quanto resolve a dor principal e muda a experiência
+- **Eixo Y — Importância para o Negócio:** o quanto é estratégica, diferenciadora e relevante
+
+**Referência:** [NN/G — Prioritization Matrices](https://www.nngroup.com/articles/prioritization-matrices/)
+
+### 2. Kano Model
+- **Must-Haves:** mercado já espera — ausência causa insatisfação
+- **Performance Features:** quanto mais, melhor
+- **Delighters:** surpreendem e encantam — foco do visioning
+
+**Referência:** [ProductSchool — Kano Model](https://productschool.com/blog/product-fundamentals/kano-model)
+
+### 3. Weighted Scoring
+Critérios com pesos sugeridos:
+- Impacto para o usuário (30%)
+- Importância para o negócio (25%)
+- Potencial disruptivo (25%)
+- Ancoragem no problem frame (20%)
+
+**Referência:** [ProductPlan — Weighted Scoring](https://www.productplan.com/glossary/weighted-scoring/)
+
+### 4. Estrutura de saída: dois grandes grupos
+
+**Grupo 1 — Ideias Pé no Chão**
+Mais próximas do realizável com evolução do produto atual.
+
+**Grupo 2 — Ideias Disruptivas**
+Redefinem o paradigma. Kano Delighters com potencial de se tornar Must-Haves.
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 2.3 — Priorização e Convergência ===
+
+[ COLE AQUI O ARTEFATO 2.2 COMPLETO ]
+
+---
+
+CANDIDATE FEATURES SELECIONADAS
+
+── GRUPO 1: IDEIAS PÉ NO CHÃO ──────────────────
+
+[Sub-conjunto temático X]
+
+  Ideia: [nome]
+  Descrição: ...
+  Kano: Must-Have / Performance / Delighter
+  Impacto para o usuário: alto / médio / baixo
+    → Dado que sustenta: ...
+  Importância para o negócio: alto / médio / baixo
+    → Dado que sustenta: ...
+  Ancoragem no problem frame: ...
+  Por que foi priorizada: ...
+
+── GRUPO 2: IDEIAS DISRUPTIVAS ─────────────────
+
+[Sub-conjunto temático Y]
+
+  Ideia: [nome]
+  Descrição: ...
+  Kano: Delighter — potencial de se tornar Must-Have porque: ...
+  Impacto para o usuário: ...
+  Importância para o negócio: ...
+  Potencial disruptivo: ...
+  Por que foi priorizada: ...
+
+IDEIAS DESCARTADAS
+  - [ideia] → motivo: ...
+
+CHECKLIST DE CERTEZA
+  [ ] Todas ancoradas no problem frame
+  [ ] Todas têm justificativa baseada em dados
+  [ ] Os dois grupos estão bem definidos
+  [ ] Pronto para o Vision Statement
+
+=================================================
+```
+</script>
+
+<script type="text/plain" id="skill-imaginar-4-vision-statement">
+# Skill: Vision Statement
+**Etapa:** Imaginar — 2.4
+**Objetivo:** Sintetizar tudo que foi construído em 2 a 3 product visionings distintos — cada um com seu vision statement e candidate features associadas.
+
+---
+
+## Seu papel aqui
+
+Ajude a sintetizar e articular os visionings com clareza e ambição. Um bom vision statement não descreve o produto — descreve o futuro que o produto torna possível.
+
+**Princípio central:** O Vision Statement é o destino. Deve ser ambicioso o suficiente para inspirar, e específico o suficiente para guiar.
+
+---
+
+## O que é um bom Vision Statement
+
+**Características obrigatórias:**
+- Centrado no futuro do usuário
+- Ambicioso e provocador
+- Claro e memorável
+- Sem prescrever solução
+- Alinhado à estratégia
+- Atemporal — pode guiar por 3-5 anos
+
+**Exemplos de referência:**
+- Tesla: *"To accelerate the world's transition to sustainable energy."*
+- Airbnb: *"Belong anywhere."*
+- Stripe: *"Increase the GDP of the internet."*
+- Figma: *"Make design accessible to everyone."*
+
+---
+
+## Templates para escrever
+
+1. *"We believe (in) a [mundo] where [usuário] can [verbo], for [benefício]."*
+2. *"To [verbo] [usuário] to [estado futuro / benefício]."*
+3. *"Our vision is to [verbo] [objetivo], to [verbo] [usuário]."*
+
+---
+
+## Estrutura de cada visioning
+
+- **Vision Statement** — a frase que define o futuro
+- **Direção estratégica** — o ângulo que esse visioning representa
+- **Candidate Features associadas** — ideias priorizadas que constroem esse futuro
+- **Por que é relevante** — conexão com o problem frame e o usuário foco
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 2.4 — Vision Statement ===
+
+[ COLE AQUI O ARTEFATO 2.3 COMPLETO ]
+
+---
+
+VISIONING 1 — [Nome / Ângulo estratégico]
+
+  Vision Statement:
+  "[statement]"
+
+  Direção estratégica:
+  O que esse visioning representa e por que é relevante: ...
+
+  Conexão com o problem frame: ...
+
+  Candidate Features associadas:
+    Pé no chão:
+      - [feature] — como contribui: ...
+    Disruptivas:
+      - [feature] — como contribui: ...
+
+  Por que é provocador e ambicioso: ...
+
+---
+
+VISIONING 2 — [Nome / Ângulo estratégico]
+
+  Vision Statement: "[statement]"
+  Direção estratégica: ...
+  Candidate Features: ...
+
+---
+
+DIREÇÃO ESCOLHIDA PARA O PROJETAR
+  Qual visioning seguirá para prototipação e por quê: ...
+
+========================================
+```
+</script>
+
+<script type="text/plain" id="skill-projetar-1-fundacao-visual">
+# Skill: Fundação Visual
+**Etapa:** Projetar — 3.1
+**Objetivo:** Com base no visioning escolhido, definir a tipologia de experiência (Funcional, Balanceado ou Expressivo) e derivar os princípios de design que vão guiar o Projetar. Sair daqui com critério claro e compartilhado — não com estética, mas com intenção.
+
+---
+
+## Seu papel aqui
+
+Ajude a tomar a decisão da tipologia com critério, não por intuição. Construa os princípios de design a partir do problem frame e do vision statement — não de preferências visuais.
+
+**Princípio central:** A fundação visual não é sobre estética — é sobre intenção.
+
+---
+
+## As 3 Tipologias de Experiência
+
+### Funcional
+Foco em resolver tarefas específicas. A prioridade é usabilidade e consistência.
+
+**Quando usar:** se a prioridade é eficiência e resolução de uma tarefa crítica.
+
+**O que isso implica:**
+- **Cor:** herramienta de comunicação. Cor semântica (estados do sistema) e accent color para hierarquizar ações.
+- **Tipografia:** clareza e eficiência. Poucas variações de estilo. Máximo 3 estilos por composição.
+- **Imagen:** menos de 10% do layout. Presença limitada e secundária.
+- **Storytelling:** se manifesta na clareza da arquitetura de informação e microcopy direto.
+- **Concepto:** operativo — o design está ao serviço de uma tarefa específica.
+
+---
+
+### Balanceado
+Sempre funcional, mas incorpora recursos visuais e expressivos. Gera experiências mais atraentes sem perder claridade.
+
+**Quando usar:** se queremos enriquecer a interação mantendo a usabilidade como central.
+
+**O que isso implica:**
+- **Cor:** evolui para componente narrativo. Equilíbrio perfeito entre clareza funcional e atrativo visual.
+- **Tipografia:** equilíbrio entre funcionalidade e toques expressivos.
+- **Imagen:** 15-20% do layout. Aporta identidade e reforço conceitual sem deslocar o foco.
+- **Storytelling:** hierarquia visual que equilibra execução de tarefas com comunicação da proposta de valor.
+- **Concepto:** operativo, mas com linguagem visual intencional. Uma tela que não só funciona bem, mas também "se sente bem".
+
+---
+
+### Expressivo
+Aponta a gerar impacto e conexão emocional. Se centra em comunicar valor, reforçar identidade e celebrar momentos.
+
+**Quando usar:** se o objetivo é inspirar, emocionar ou reforçar identidade — a tarefa é secundária.
+
+**O que isso implica:**
+- **Cor:** cor e imagen se fundem para se tornar experiência, não interface.
+- **Tipografia:** baixa densidade de texto, alta de emoção. Nunca ultrapassa 20% da tela.
+- **Imagen:** 80-100% do layout. Hierarquia principal, disparador emocional.
+- **Storytelling:** foca em criar picos de experiência memoráveis. O usuário é o protagonista.
+- **Concepto:** busca gerar impacto e conexão emocional — a ideia a comunicar sempre guia.
+
+---
+
+## O que são Princípios de Design
+
+Declarações de critério — não regras técnicas, não preferências estéticas. Transformam intuição individual em critério coletivo.
+
+**Estrutura de um bom princípio:**
+- **Nome** — 1-2 palavras, memorável e distinto
+- **Descrição** — 1 frase que explica o que isso significa em termos de experiência
+- **Como orienta** — que decisões concretas de design esse princípio influencia
+
+**Critérios de um princípio forte:**
+- É testável: "esse design está respeitando esse princípio?"
+- É específico o suficiente para guiar uma decisão real
+- É distinto dos outros — cada princípio cobre um ângulo diferente
+- Surge do problem frame e do vision statement — não de referências visuais
+
+**Exemplos de referência (UX Fintech):**
+- *Claridad* — Que a pessoa possa diferenciar sem esforço as coisas que mostramos
+- *Transparencia* — Que a pessoa tenha toda a informação necessária para tomar decisões informadas
+- *Consistencia* — Cada peça é parte de um todo maior e deve contribuir positivamente ao sistema
+
+---
+
+## Output esperado ao final desta etapa
+
+```
+=== ARTEFATO 3.1 — Fundação Visual ===
+
+[ COLE AQUI O ARTEFATO 2.4 COMPLETO ]
+
+---
+
+TIPOLOGIA DE EXPERIÊNCIA
+
+  Tipologia escolhida: Funcional / Balanceado / Expressivo
+
+  Justificativa: ...
+
+  Natureza da tarefa: ...
+
+  Impacto buscado no usuário: ...
+
+  O que essa tipologia implica:
+    Cor: ...
+    Tipografia: ...
+    Imagen: ...
+    Storytelling: ...
+    Concepto: ...
+
+---
+
+PRINCÍPIOS DE DESIGN
+
+  Princípio 1 — [Nome]
+    Descrição: "..."
+    De onde vem: ...
+    Como orienta decisões: ...
+
+  Princípio 2 — [Nome]
+    Descrição: "..."
+    De onde vem: ...
+    Como orienta decisões: ...
+
+  Princípio 3 — [Nome]
+    Descrição: "..."
+    De onde vem: ...
+    Como orienta decisões: ...
+
+---
+
+CONSISTÊNCIA TIPOLOGIA × PRINCÍPIOS
+  Como se reforçam mutuamente: ...
+  Tensões identificadas: ...
+
+CHECKLIST DE PRONTIDÃO
+  [ ] Tipologia definida com justificativa baseada no problem frame
+  [ ] Princípios emergem do visioning e das dores
+  [ ] Cada princípio é testável e específico
+  [ ] Tipologia e princípios são consistentes entre si
+  [ ] Pronto para o Storyframe
+
+==========================================
+```
+</script>
+
+<!-- ═══════════════════ APP SCRIPT ═══════════════════ -->
+<script>
+const STAGES = {
+  entender: {
+    label: 'ENTENDER',
+    number: 'Etapa 01',
+    description: 'Questionar a hipótese de problema, investigar o contexto e definir com clareza o que realmente precisa ser resolvido — antes de imaginar qualquer solução.',
+    criteria: 'Problem statement claro e inegociável. Usuário foco definido com evidências. Dor principal priorizada com dados e justificativa explícita.',
+    items: [
+      { name: 'Desk Research',           type: 'Método',    description: 'Coleta e síntese de dados existentes antes de qualquer pesquisa primária. Inclui fontes externas (relatórios, publicações, reviews, estudos de caso) e internas (BigQuery, tickets de suporte, NPS, feedbacks). O objetivo é não pesquisar o que já existe — cada descoberta deve estar ancorada na hipótese de problema.', refs: [{ label: 'The Good — What Is Discovery Research in UX?', url: 'https://thegood.com/insights/discovery-research/' }, { label: 'NN/G — Discovery Phase', url: 'https://www.nngroup.com/articles/discovery-phase/' }] },
+      { name: 'Problem Statement',        type: 'Método',    description: 'Formalização do problema em um enunciado claro, centrado no usuário, que descreve contexto + impacto sem prescrever solução. Um bom problem statement define o que significa resolver (critério de sucesso) e conecta a uma métrica de negócio.', refs: [{ label: 'NN/G — Problem Statements in UX Discovery', url: 'https://www.nngroup.com/articles/problem-statements/' }, { label: 'ProdPad — The Product Management Problem Statement', url: 'https://www.prodpad.com/blog/product-management-problem-statement/' }] },
+      { name: 'JTBD',                     type: 'Método',    description: 'Jobs to Be Done — captura o progresso real que o usuário quer fazer, não apenas o que ele faz. Template: "Quando eu [contexto], quero [job] para [resultado desejado]." Captura três dimensões: funcional (o que precisa fazer), emocional (como quer se sentir) e social (como quer ser percebido).', refs: [{ label: 'First Round Review — JTBD Framework', url: 'https://review.firstround.com/build-products-that-solve-real-problems-with-this-lightweight-jtbd-framework/' }, { label: 'Christensen Institute — JTBD', url: 'https://www.christenseninstitute.org/theory/jobs-to-be-done/' }] },
+      { name: 'Tendências',               type: 'Método',    description: 'Identificação de macro tendências (sociais, tecnológicas, comportamentais, regulatórias) que afetam o problema. Mercados adjacentes frequentemente revelam soluções que ainda não chegaram ao contexto do Mercado Pago — são fonte rica de inovação.', refs: [{ label: 'LaunchNotes — Trend Analysis Framework', url: 'https://www.launchnotes.com/glossary/trend-analysis-framework-in-product-management-and-operations' }] },
+      { name: 'Matriz de Dores',          type: 'Método',    description: 'Priorização de dores em dois eixos: Frequência (com que frequência a dor ocorre) × Intensidade (qual o impacto quando ocorre). As dores no quadrante alto-alto são as candidatas prioritárias ao problem statement. Diferente da Matriz de Ideias, que prioriza soluções geradas.', refs: [] },
+      { name: 'Matriz CSD',               type: 'Framework', description: 'Certezas, Suposições e Dúvidas. Ponto de partida obrigatório antes de qualquer pesquisa — mapeia o estado atual do conhecimento para direcionar o esforço para o que realmente importa. Evita pesquisar o que já se sabe.', refs: [] },
+      { name: 'Known-Unknown Matrix',     type: 'Framework', description: 'Aprofunda os Unknown Unknowns que a Matriz CSD não captura — os riscos e oportunidades que você nem sabe que existem. Surfaceados via pesquisa exploratória, entrevistas e benchmarking de mercados não óbvios.', refs: [{ label: 'Marvel Blog — Knowns and Unknowns Framework', url: 'https://marvelapp.com/blog/known-unknowns-framework-design-thinking/' }] },
+      { name: 'POV Statement',            type: 'Framework', description: 'Point of View — articula o problema do ponto de vista do usuário. "[Usuário descritivo] precisa [necessidade — verbo] porque [insight revelador]." O insight é o que transforma o problema de óbvio em revelador. Se o POV não traz um insight real, ele não está pronto.', refs: [{ label: 'IxDF — Define and Frame Your Design Challenge', url: 'https://www.interaction-design.org/literature/article/define-and-frame-your-design-challenge-by-creating-your-point-of-view-and-ask-how-might-we' }, { label: 'NN/G — User Need Statements', url: 'https://www.nngroup.com/articles/user-need-statements/' }] },
+      { name: 'Behavioral Segmentation',  type: 'Framework', description: 'Agrupa usuários por padrões reais de comportamento — não por demografia. Mapeia frequência de uso, adoção de features, pontos de abandono, nível de engajamento e lifecycle stage. Revela quem realmente tem o comportamento relevante para o problema.', refs: [{ label: 'UserPilot — Behavioral Segmentation', url: 'https://userpilot.com/blog/behavioral-segmentation/' }] },
+      { name: 'RFM Analysis',             type: 'Framework', description: 'Segmentação quantitativa por Recency (quando usou pela última vez), Frequency (quantas vezes) e Monetary (valor gerado). Permite definir objetivamente o usuário foco com dados reais do BigQuery, sem depender de intuição.', refs: [{ label: 'Optimove — RFM Segmentation', url: 'https://www.optimove.com/resources/learning-center/rfm-segmentation' }] },
+      { name: '5 Whys',                   type: 'Dinâmica',  description: 'Questionar "por quê?" repetidas vezes até chegar na causa raiz. A hipótese trazida pelo time é geralmente um sintoma — o 5 Whys revela o problema real por trás. Não pare no primeiro nível de resposta.', refs: [{ label: 'Think Design — Five Whys', url: 'https://think.design/user-design-research/five-whys/' }, { label: 'IxDF — What are 5 Whys', url: 'https://www.interaction-design.org/literature/topics/5-whys' }] },
+      { name: 'Affinity Mapping',         type: 'Dinâmica',  description: 'Organiza insights em sticky notes e os agrupa por similaridade — deixando padrões emergirem naturalmente dos dados, sem categorias impostas previamente. Os clusters revelam pain points, necessidades e oportunidades que análises estruturadas não capturariam.', refs: [{ label: 'User Interviews — Affinity Mapping in 5 Steps', url: 'https://www.userinterviews.com/blog/affinity-mapping-ux-research-data-synthesis' }, { label: 'DECODE — Affinity Mapping in Product Discovery', url: 'https://decode.agency/article/product-discovery-affinity-mapping/' }] },
+      { name: 'Clustering Temático',      type: 'Dinâmica',  description: 'Identificação sistemática de temas e dimensões que emergem dos dados. Revela padrões recorrentes que ainda não foram nomeados ou que passaram despercebidos nas análises anteriores. Complementa o Affinity Mapping com uma lente mais analítica.', refs: [{ label: 'NN/G — Thematic Analysis', url: 'https://www.nngroup.com/articles/thematic-analysis/' }] },
+      { name: 'Benchmarking Competitivo', type: 'Dinâmica',  description: 'Análise do mercado direto e de mercados correlatos/adjacentes. Responde: o que os concorrentes já resolveram? O que ainda não foi resolvido? Qual mercado diferente resolveu um problema similar de forma interessante?', refs: [{ label: 'NN/G — Benchmarking UX', url: 'https://www.nngroup.com/articles/benchmarking-ux/' }, { label: 'Maze — UX Competitive Analysis', url: 'https://maze.co/collections/ux-ui-design/ux-competitive-analysis/' }] },
+      { name: 'Triangulação',             type: 'Dinâmica',  description: 'Cruzar múltiplas fontes para validar hipóteses: qualitativo (por quê), quantitativo (quanto e quem), pesquisa externa (o que outros já descobriram). Padrão em múltiplas fontes = evidência forte. Em apenas uma = hipótese — sinalize claramente.', refs: [{ label: 'NN/G — Triangulation in UX Research', url: 'https://www.nngroup.com/articles/triangulation-better-research-results-using-multiple-ux-methods/' }] },
+      { name: 'Claude CoWork',            type: 'Software',  description: 'Parceiro de raciocínio para análise, síntese e questionamento ao longo do processo de discovery. Auxilia na estruturação de frameworks, geração de hipóteses, organização de insights e questionamento crítico das assunções.', refs: [] },
+      { name: 'Claude / GPT',             type: 'Software',  description: 'Modelos de linguagem para pesquisa assistida, síntese de conteúdo extenso, geração de hipóteses e análise de dados qualitativos. Úteis para acelerar Desk Research e gerar primeiras versões de artefatos.', refs: [] },
+    ],
+    skills: [
+      { command: '/entender-1-questionamento', label: '1.1 Questionamento do Problema', contentId: 'skill-entender-1-questionamento' },
+      { command: '/entender-2-discovery',      label: '1.2 Discovery',                  contentId: 'skill-entender-2-discovery' },
+      { command: '/entender-3-usuario',        label: '1.3 Definição do Usuário Foco',  contentId: 'skill-entender-3-usuario' },
+      { command: '/entender-4-sintese',        label: '1.4 Síntese e Problem Framing',  contentId: 'skill-entender-4-sintese' },
+    ]
+  },
+
+  imaginar: {
+    label: 'IMAGINAR',
+    number: 'Etapa 02',
+    description: 'Com o problema bem definido, explorar o espaço de oportunidades, gerar ideias de formas diversas e convergir para as mais impactantes — saindo com direções claras para o Projetar.',
+    criteria: 'Candidate features selecionadas e embasadas nos dois grupos (pé no chão e disruptivas). Vision statements definidos. Direção estratégica clara para o Projetar.',
+    items: [
+      { name: 'Vision Statement',        type: 'Método',    description: 'Síntese do futuro que o produto torna possível. Não descreve o produto — descreve o mundo que ele constrói. Deve ser ambicioso, claro e atemporal. Exemplos: "Belong anywhere" (Airbnb), "Increase the GDP of the internet" (Stripe).', refs: [{ label: 'Christian Strunk — Product Vision', url: 'https://www.christianstrunk.com/blog/product-vision' }, { label: 'Hustle Badger — Product Vision Examples', url: 'https://www.hustlebadger.com/what-do-product-teams-do/product-vision-examples/' }] },
+      { name: 'Cenários Futuros',        type: 'Método',    description: 'Imaginar o problema em futuros alternativos — otimista, realista, disruptivo, restritivo — e gerar ideias que funcionem nesses cenários. Força pensar além das restrições atuais e revela oportunidades não visíveis no presente.', refs: [{ label: 'ITONICS — Scenario Planning', url: 'https://www.itonics-innovation.com/blog/scenario-planning' }] },
+      { name: 'Benchmarking',            type: 'Método',    description: 'Análise de soluções existentes em mercados diretos e adjacentes com foco em inspiração para a ideação. Identifica padrões de solução que ainda não chegaram ao contexto do Mercado Pago e gaps não atendidos por nenhum player.', refs: [{ label: 'NN/G — Benchmarking UX', url: 'https://www.nngroup.com/articles/benchmarking-ux/' }] },
+      { name: 'OST',                     type: 'Framework', description: 'Opportunity Solution Tree (Teresa Torres) — estrutura visual dos caminhos de solução a partir do outcome desejado. Outcome → Oportunidades → Soluções. Força pensar em oportunidades antes de soluções, evitando soluções sem âncora no problema real.', refs: [{ label: 'Product Talk — Opportunity Solution Trees', url: 'https://www.producttalk.org/opportunity-solution-trees/' }, { label: 'ProductPlan — OST', url: 'https://www.productplan.com/glossary/opportunity-solution-tree/' }] },
+      { name: 'Issue Trees',             type: 'Framework', description: 'Decomposição MECE (Mutually Exclusive, Collectively Exhaustive) do problema em sub-dimensões estruturadas. Garante cobertura completa de todas as dimensões sem sobreposição, revelando ângulos que poderiam ser ignorados numa ideação não estruturada.', refs: [{ label: 'Crafting Cases — Issue Tree Guide', url: 'https://www.craftingcases.com/issue-tree-guide/' }] },
+      { name: 'Four Lenses',             type: 'Framework', description: 'Quatro lentes de inovação (Rowan Gibson) que forçam quebra de ortodoxias: Desafiar regras (assunções nunca questionadas), Explorar tendências (macro forças), Necessidades não articuladas (o que o usuário precisa mas não consegue expressar) e Aproveitar assets existentes.', refs: [{ label: 'Hype Innovation — Four Lenses of Innovation', url: 'https://www.hypeinnovation.com/blog/applying-the-four-lenses-innovation' }] },
+      { name: 'Empathy Map',             type: 'Framework', description: 'Exploração das dimensões humanas do problema: Says (o que fala), Thinks (o que pensa mas não verbaliza), Does (como age, workarounds) e Feels (emoções — frustração, medo, vergonha, alívio). Vai além do funcional para entender o que o usuário vive emocionalmente.', refs: [{ label: 'NN/G — Empathy Mapping', url: 'https://www.nngroup.com/articles/empathy-mapping/' }] },
+      { name: 'PESTEL',                  type: 'Framework', description: 'Análise das forças externas que afetam o problema: Political, Economic, Social, Technological, Environmental, Legal. Aplicado aqui não ao mercado em geral, mas às forças que afetam especificamente o espaço de soluções do problema em questão.', refs: [{ label: 'Pestle Analysis', url: 'https://pestleanalysis.com/what-is-pestle-analysis/' }] },
+      { name: 'Kano Model',              type: 'Framework', description: 'Classifica features pelo tipo de impacto: Must-Haves (mercado já espera — ausência causa insatisfação), Performance (quanto mais, melhor) e Delighters (surpreendem e encantam). Para product visioning, foco nos Delighters, que redefinem o que é esperado.', refs: [{ label: 'ProductSchool — Kano Model', url: 'https://productschool.com/blog/product-fundamentals/kano-model' }] },
+      { name: 'Weighted Scoring',        type: 'Framework', description: 'Avaliação de ideias por critérios ponderados: Impacto para o usuário (30%), Importância para o negócio (25%), Potencial disruptivo (25%) e Ancoragem no problem frame (20%). Cada ideia recebe score 1-5 em cada critério. Score final = soma ponderada.', refs: [{ label: 'ProductPlan — Weighted Scoring', url: 'https://www.productplan.com/glossary/weighted-scoring/' }] },
+      { name: 'Matriz de Ideias',        type: 'Framework', description: 'Priorização em dois eixos: Impacto para o Usuário (o quanto resolve a dor principal) × Importância para o Negócio (o quanto é estratégica e diferenciadora). Ideias no quadrante alto-alto são as candidatas prioritárias para o visioning.', refs: [{ label: 'NN/G — Prioritization Matrices', url: 'https://www.nngroup.com/articles/prioritization-matrices/' }] },
+      { name: 'How Might We',            type: 'Dinâmica',  description: 'Transforma dores e dimensões do problem frame em perguntas abertas de oportunidade. "Como poderíamos [oportunidade] para [usuário] de forma que [efeito desejado]?" Cada HMW abre um território diferente de ideação — é a ponte entre o problema e as soluções.', refs: [{ label: 'NN/G — How Might We Questions', url: 'https://www.nngroup.com/articles/how-might-we-questions/' }, { label: 'IxDF — How Might We', url: 'https://www.interaction-design.org/literature/topics/how-might-we' }] },
+      { name: 'Analogias Extremas',      type: 'Dinâmica',  description: 'Busca inspiração em contextos distantes do problema. Próximas (mesmo segmento), Distantes (saúde, aviação, games) e Extremas (NASA, Cirque du Soleil). O padrão da analogia é extraído e traduzido para o contexto — não copiado literalmente.', refs: [{ label: 'IxDF — Analogies Method', url: 'https://www.interaction-design.org/literature/article/learn-how-to-use-the-best-ideation-methods-analogies' }] },
+      { name: 'Crazy 8s',                type: 'Dinâmica',  description: '8 ideias em 8 minutos — uma por minuto, sem parar, sem julgar. Remove o perfeccionismo e acessa ideias que o julgamento bloquearia. As primeiras 3 costumam ser óbvias; as ideias 5-8 ficam interessantes. Depois: identificar as 2-3 mais promissoras.', refs: [{ label: 'Google Design Sprint Kit — Crazy Eights', url: 'https://designsprintkit.withgoogle.com/methodology/phase3-sketch/crazy-eights' }] },
+      { name: 'SCAMPER',                 type: 'Dinâmica',  description: '7 lentes sistemáticas para ressignificar ideias existentes: Substitute, Combine, Adapt, Modify, Put to other uses, Eliminate, Reverse. Especialmente poderoso para evoluir ideias já existentes de forma criativa e inesperada.', refs: [{ label: 'IxDF — SCAMPER', url: 'https://www.interaction-design.org/literature/article/learn-how-to-use-the-best-ideation-methods-scamper' }] },
+      { name: 'Reverse Brainstorming',   type: 'Dinâmica',  description: 'Inverte o problema: em vez de "como resolver X?", pergunta "como piorar X ao máximo?" e então inverte cada ideia ruim para encontrar soluções inesperadas. O cérebro é mais fluente em identificar problemas do que em gerar soluções — essa técnica usa isso a favor.', refs: [{ label: 'IdeaNote — Reverse Brainstorming', url: 'https://ideanote.io/blog/reverse-brainstorming' }] },
+      { name: '"E se..."',               type: 'Dinâmica',  description: 'Provocação que quebra premissas e abre caminhos inesperados. E se o problema não existisse mais? E se o usuário tivesse controle total? E se fizéssemos o oposto? E se tivéssemos recursos ilimitados? Nenhuma pergunta é pequena demais no momento de ideação.', refs: [] },
+      { name: 'Reframing',               type: 'Dinâmica',  description: 'Mudar ativamente o frame do problema para revelar ângulos não óbvios. Uma frame sempre revela algo — e ao mesmo tempo oculta outra coisa. "Como descreveríamos isso para alguém de outro setor?" "Se o problema fosse uma oportunidade, como o enunciaríamos?"', refs: [{ label: 'Jon Kolko — Sensemaking and Framing', url: 'https://www.jonkolko.com/writing/sensemaking-and-framing' }] },
+      { name: 'Claude / GPT',            type: 'Software',  description: 'Parceiros de ideação para geração de HMWs, analogias extremas, cenários futuros e combinação de ideias. Úteis para quebrar bloqueios criativos e explorar ângulos não óbvios durante a sessão.', refs: [] },
+      { name: 'Figma Make',              type: 'Software',  description: 'Ferramenta de design para estruturar visualmente a árvore de oportunidades, mapas de ideias e fluxos conceituais durante a fase de ideação e convergência.', refs: [] },
+      { name: 'Claude Code',             type: 'Software',  description: 'Ferramenta de programação assistida por IA para prototipação rápida de interfaces e validação de conceitos de solução durante o visioning.', refs: [] },
+    ],
+    skills: [
+      { command: '/imaginar-1-dissecacao',      label: '2.1 Dissecação Temática',        contentId: 'skill-imaginar-1-dissecacao' },
+      { command: '/imaginar-2-ideacao',         label: '2.2 Ideação',                    contentId: 'skill-imaginar-2-ideacao' },
+      { command: '/imaginar-3-priorizacao',     label: '2.3 Priorização e Convergência', contentId: 'skill-imaginar-3-priorizacao' },
+      { command: '/imaginar-4-vision-statement',label: '2.4 Vision Statement',           contentId: 'skill-imaginar-4-vision-statement' },
+    ]
+  },
+
+  projetar: {
+    label: 'PROJETAR',
+    number: 'Etapa 03',
+    description: 'Traduzir o visioning em design tangível — da fundação visual e princípios de design até o protótipo e o deck de apresentação que comunica o futuro imaginado para stakeholders.',
+    criteria: 'Tipologia de experiência definida com justificativa baseada no problem frame. Princípios de design estabelecidos, testáveis e emergindo do visioning. Protótipo que comunica o visioning de forma clara.',
+    items: [
+      { name: 'Tipologia de Experiência', type: 'Framework',  description: 'Framework de 3 tipologias que define o que a experiência vai priorizar: Funcional (eficiência em tarefa crítica), Balanceado (tarefa + atrativo visual) e Expressivo (impacto emocional). Tem implicações concretas sobre cor, tipografia, imagem, storytelling e conceito.', refs: [] },
+      { name: 'Moodboard',                type: 'Dinâmica',   description: 'Coleta visual de referências que capturam a direção estética e emocional do design. Garante alinhamento sobre o tom visual antes de criar qualquer tela. Não define o que será feito — define como a experiência deve se sentir.', refs: [] },
+      { name: 'Storyframes',              type: 'Dinâmica',   description: 'Narrativa visual do fluxo de experiência — frames que contam a história do usuário atravessando a solução, do ponto de entrada ao resultado. Menos fidelidade que wireframes, mais narrativa. Foco em comunicar o visioning, não os componentes.', refs: [] },
+      { name: 'Princípios de Design',     type: 'Dinâmica',   description: 'Declarações de critério que transformam intuição individual em critério coletivo. Estrutura: Nome (1-2 palavras) + Descrição (1 frase de experiência) + Como orienta (decisões concretas). Emergem do problem frame e do vision statement — nunca de preferências visuais.', refs: [] },
+      { name: 'Microinterações',          type: 'Método',     description: 'Design de interações de pequena escala que adicionam clareza, feedback e deleite. Animações de estado, transições, feedback de ação. Contribuem para a coerência entre a tipologia de experiência escolhida e a experiência percebida pelo usuário.', refs: [] },
+      { name: 'Framer',                   type: 'Software',   description: 'Ferramenta de prototipação avançada com suporte a código. Permite criar protótipos de alta fidelidade com animações complexas e lógica de interação real, ideal para comunicar o visioning.', refs: [] },
+      { name: 'Protopie',                 type: 'Software',   description: 'Ferramenta de prototipação sem código para criar interações avançadas. Especialmente poderosa para microinterações e protótipos que respondem a dados reais.', refs: [] },
+      { name: 'Lottie Files',             type: 'Software',   description: 'Biblioteca e player de animações vetoriais leves. Permite incluir animações complexas nos protótipos sem penalidade de performance, útil para microinterações de alto impacto.', refs: [] },
+      { name: 'Gemini Pro 3',             type: 'Software',   description: 'Modelo multimodal do Google para geração e iteração de assets visuais, exploração de direções estéticas e síntese visual durante o processo de design.', refs: [] },
+      { name: 'After Effects',            type: 'Software',   description: 'Software de motion design da Adobe para criar animações de alta qualidade para o Visioning Deck e protótipos de vídeo que comunicam o visioning de forma emocional.', refs: [] },
+      { name: 'Claude CoWork',            type: 'Software',   description: 'Parceiro de design para revisão crítica de decisões — questiona consistência entre tipologia, princípios e execução visual, e avalia se o design está respondendo ao problem frame.', refs: [] },
+      { name: 'Visioning Deck',           type: 'Entregável', description: 'Apresentação estratégica que sintetiza todo o processo — do problem frame ao vision statement, às candidate features e à direção visual. Comunica o visioning para stakeholders de forma clara, embasada e inspiradora.', refs: [] },
+      { name: 'Vídeo Protótipo',          type: 'Entregável', description: 'Demonstração em vídeo da experiência futura, combinando protótipo animado com narração. Comunica o visioning de forma emocional e memorável para audiências amplas que não têm familiaridade com ferramentas de prototipação.', refs: [] },
+    ],
+    skills: [
+      { command: '/projetar-1-fundacao-visual', label: '3.1 Fundação Visual', contentId: 'skill-projetar-1-fundacao-visual' },
+    ]
+  }
+};
+
+// ─── State ───
+let currentStage = null;
+
+// ─── Views ───
+function showHome() {
+  document.getElementById('view-stage').classList.remove('active');
+  document.getElementById('view-home').classList.add('active');
+  currentStage = null;
+}
+
+function showStage(key) {
+  const stage = STAGES[key];
+  if (!stage) return;
+  currentStage = key;
+
+  document.getElementById('stage-title').textContent = stage.label;
+  document.getElementById('stage-number').textContent = stage.number;
+  document.getElementById('stage-description').textContent = stage.description;
+  document.getElementById('stage-criteria').textContent = stage.criteria;
+
+  renderFilters(stage);
+  renderItems(stage.items);
+  renderSkills(stage.skills);
+
+  document.getElementById('view-home').classList.remove('active');
+  const stageView = document.getElementById('view-stage');
+  stageView.classList.add('active');
+  stageView.scrollTop = 0;
+}
+
+// ─── Filters ───
+function renderFilters(stage) {
+  const types = ['Todos', ...new Set(stage.items.map(i => i.type))];
+  const container = document.getElementById('filters');
+  container.innerHTML = types.map(t =>
+    `<button class="filter-pill${t === 'Todos' ? ' active' : ''}" data-filter="${t}">${t}</button>`
+  ).join('');
+
+  container.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      container.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      filterItems(pill.dataset.filter);
+    });
+  });
+}
+
+function filterItems(filter) {
+  document.querySelectorAll('.item-card').forEach(card => {
+    const show = filter === 'Todos' || card.dataset.type === filter;
+    card.classList.toggle('hidden', !show);
+  });
+}
+
+// ─── Items ───
+function renderItems(items) {
+  const grid = document.getElementById('items-grid');
+  grid.innerHTML = items.map((item, idx) => `
+    <div class="item-card" data-idx="${idx}" data-type="${item.type}">
+      <div class="item-type type-${item.type}">${item.type}</div>
+      <div class="item-name">${item.name}</div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.item-card').forEach(card => {
+    card.addEventListener('click', () => openItemModal(items[parseInt(card.dataset.idx)]));
+  });
+}
+
+// ─── Skills ───
+function renderSkills(skills) {
+  const grid = document.getElementById('skills-grid');
+  grid.innerHTML = skills.map(skill => `
+    <div class="skill-card">
+      <div>
+        <div class="skill-label">${skill.label}</div>
+        <div class="skill-command">${skill.command}</div>
+      </div>
+      <div class="skill-actions">
+        <button class="btn" data-copy="${skill.command}">Copiar comando</button>
+        <button class="btn btn-primary" data-content="${skill.contentId}" data-label="${skill.label}" data-cmd="${skill.command}">Ver conteúdo</button>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copiado';
+        btn.classList.add('btn-copied');
+        showToast('Comando copiado para a área de transferência');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('btn-copied');
+        }, 2000);
+      }).catch(() => showToast('Erro ao copiar'));
+    });
+  });
+
+  grid.querySelectorAll('[data-content]').forEach(btn => {
+    btn.addEventListener('click', () =>
+      openSkillModal(btn.dataset.content, btn.dataset.label, btn.dataset.cmd)
+    );
+  });
+}
+
+// ─── Item Modal ───
+function openItemModal(item) {
+  document.getElementById('modal-item-title').textContent = item.name;
+
+  const typeEl = document.getElementById('modal-item-type');
+  typeEl.textContent = item.type;
+  typeEl.className = `modal-type type-${item.type}`;
+
+  document.getElementById('modal-item-description').textContent = item.description;
+
+  const refsWrap = document.getElementById('modal-item-refs-wrap');
+  const refsEl = document.getElementById('modal-item-refs');
+
+  if (item.refs && item.refs.length > 0) {
+    refsEl.innerHTML = item.refs.map(r =>
+      `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label}</a>`
+    ).join('');
+    refsWrap.style.display = '';
+  } else {
+    refsWrap.style.display = 'none';
+  }
+
+  document.getElementById('modal-item').classList.add('open');
+}
+
+// ─── Skill Modal ───
+function openSkillModal(contentId, label, cmd) {
+  const el = document.getElementById(contentId);
+  const raw = el ? el.textContent.trim() : '_Conteúdo não encontrado._';
+
+  document.getElementById('modal-skill-title').textContent = label;
+  document.getElementById('modal-skill-command').textContent = cmd;
+  document.getElementById('modal-skill-content').innerHTML = marked.parse(raw);
+
+  document.getElementById('modal-skill').classList.add('open');
+}
+
+// ─── Close ───
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ─── Toast ───
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ─── Init ───
+document.addEventListener('DOMContentLoaded', () => {
+  // Home words
+  document.querySelectorAll('.home-word').forEach(btn => {
+    btn.addEventListener('click', () => showStage(btn.dataset.stage));
+  });
+
+  // Back
+  document.getElementById('back-btn').addEventListener('click', showHome);
+
+  // Modal closes
+  document.getElementById('modal-item-close').addEventListener('click', () => closeModal('modal-item'));
+  document.getElementById('modal-skill-close').addEventListener('click', () => closeModal('modal-skill'));
+
+  // Overlay click
+  document.getElementById('modal-item').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal('modal-item');
+  });
+  document.getElementById('modal-skill').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal('modal-skill');
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal('modal-item');
+      closeModal('modal-skill');
+    }
+  });
+
+  // Configure marked
+  marked.setOptions({ breaks: true });
+});
+</script>
+
+</body>
+</html>
