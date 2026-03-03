@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -564,12 +566,109 @@
       .home-label { margin-bottom: 4vh; }
       #view-home { padding: 0 6vw; }
     }
+
+    /* ─── LOGIN ─── */
+    #view-login {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .login-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      text-align: center;
+    }
+
+    .login-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 12vw, 12rem);
+      line-height: 0.88;
+      letter-spacing: 0.01em;
+      margin-bottom: 20px;
+    }
+
+    .login-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+    }
+
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      background: none;
+      color: #aaa;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-google:hover {
+      border-color: #444;
+      color: #fff;
+    }
+
+    .login-error {
+      margin-top: 20px;
+      font-size: 0.75rem;
+      color: #ef4444;
+      letter-spacing: 0.02em;
+      min-height: 18px;
+      line-height: 1.5;
+    }
+
+    .btn-signout {
+      position: absolute;
+      bottom: 32px;
+      left: 48px;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: color 0.2s;
+      padding: 0;
+    }
+    .btn-signout:hover { color: #aaa; }
   </style>
 </head>
 <body>
 
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="view-login" class="view active">
+  <div class="login-box">
+    <div class="login-title">UX Lab</div>
+    <div class="login-sub">Processo de design — Mercado Pago</div>
+    <button class="btn-google" id="btn-google-login">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M15.68 8.18c0-.57-.05-1.12-.14-1.64H8v3.1h4.3a3.67 3.67 0 01-1.6 2.41v2h2.58c1.51-1.39 2.4-3.44 2.4-5.87z" fill="#4285F4"/>
+        <path d="M8 16c2.16 0 3.97-.71 5.3-1.93l-2.58-2a4.8 4.8 0 01-7.14-2.52H.96v2.07A8 8 0 008 16z" fill="#34A853"/>
+        <path d="M3.58 9.55A4.8 4.8 0 013.38 8c0-.54.09-1.07.2-1.55V4.38H.96A8 8 0 000 8c0 1.29.31 2.51.96 3.62l2.62-2.07z" fill="#FBBC05"/>
+        <path d="M8 3.18c1.22 0 2.3.42 3.16 1.24l2.37-2.37A7.97 7.97 0 008 0 8 8 0 00.96 4.38l2.62 2.07C4.16 4.63 5.9 3.18 8 3.18z" fill="#EA4335"/>
+      </svg>
+      Entrar com Google
+    </button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
 <!-- ═══════════════════ HOME ═══════════════════ -->
-<div id="view-home" class="view active">
+<div id="view-home" class="view">
   <div class="home-label">UX Lab</div>
   <div class="home-words">
     <button class="home-word" data-stage="entender">ENTENDER</button>
@@ -577,6 +676,7 @@
     <button class="home-word" data-stage="projetar">PROJETAR</button>
   </div>
   <div class="home-footer">Mercado Pago</div>
+  <button class="btn-signout" id="btn-signout">Sair</button>
 </div>
 
 <!-- ═══════════════════ STAGE ═══════════════════ -->
@@ -2015,7 +2115,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Configure marked
   marked.setOptions({ breaks: true });
+
+  // Sign out button
+  document.getElementById('btn-signout').addEventListener('click', () => {
+    firebase.auth().signOut();
+  });
+
+  // Google login button
+  document.getElementById('btn-google-login').addEventListener('click', signInWithGoogle);
 });
+</script>
+
+<!-- ═══════════════════ FIREBASE AUTH ═══════════════════ -->
+<script>
+const ALLOWED_DOMAINS = [
+  'mercadolivre.com',
+  'mercadolibre.com',
+  'meli.com',
+  'mercadopago.com',
+  'mercadolibre.com.ar',
+  'mercadolibre.com.mx',
+  'mercadolibre.com.co',
+  'mercadolibre.cl',
+  'mercadolibre.com.pe',
+  'mercadolibre.com.uy',
+];
+
+firebase.initializeApp({
+  apiKey: "AIzaSyDESrHmCOA2nlu8ztSZExfeSVfBICc76UY",
+  authDomain: "uxlab-ce564.firebaseapp.com",
+  projectId: "uxlab-ce564",
+  storageBucket: "uxlab-ce564.firebasestorage.app",
+  messagingSenderId: "898448241426",
+  appId: "1:898448241426:web:b66338afb1f839818179cb"
+});
+
+const auth = firebase.auth();
+const provider = new firebase.auth.GoogleAuthProvider();
+
+function isAllowed(email) {
+  return ALLOWED_DOMAINS.some(d => email.endsWith('@' + d));
+}
+
+auth.onAuthStateChanged(user => {
+  const loginView = document.getElementById('view-login');
+  const homeView  = document.getElementById('view-home');
+  const errorEl   = document.getElementById('login-error');
+
+  if (user) {
+    if (isAllowed(user.email)) {
+      loginView.classList.remove('active');
+      homeView.classList.add('active');
+    } else {
+      auth.signOut();
+      errorEl.textContent = 'Acesso restrito a emails corporativos do Mercado Livre / MercadoPago.';
+      loginView.classList.add('active');
+    }
+  } else {
+    loginView.classList.add('active');
+    homeView.classList.remove('active');
+    document.getElementById('view-stage').classList.remove('active');
+  }
+});
+
+function signInWithGoogle() {
+  document.getElementById('login-error').textContent = '';
+  auth.signInWithPopup(provider).catch(err => {
+    if (err.code !== 'auth/popup-closed-by-user') {
+      document.getElementById('login-error').textContent = 'Erro ao fazer login. Tente novamente.';
+    }
+  });
+}
 </script>
 
 </body>
